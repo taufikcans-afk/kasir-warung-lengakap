@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Kasir Warung CANS</title>
+
+<style>
+body { font-family: Arial; padding: 20px; }
+h2 { font-size: 28px; }
+
+.barang {
+  padding: 12px;
+  border: 1px solid #ccc;
+  margin: 5px 0;
+  cursor: pointer;
+  font-size: 18px;
+}
+.barang:hover { background: #f0f0f0; }
+
+.keranjang {
+  margin-top: 20px;
+  padding: 10px;
+  border: 2px solid black;
+}
+
+.item {
+  display: flex;
+  justify-content: space-between;
+  margin: 5px 0;
+}
+
+button { margin: 2px; }
+
+.total {
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.struk {
+  margin-top: 20px;
+  padding: 15px;
+  border: 2px dashed black;
+  background: #fafafa;
+}
+</style>
+
+</head>
+<body>
+
+<h2>🛒 Kasir Warung CANS</h2>
+
+<input type="text" id="search" placeholder="Cari barang..." onkeyup="cariBarang()">
+
+<div id="listBarang"></div>
+
+<div class="keranjang">
+  <h3>Keranjang</h3>
+  <div id="keranjang"></div>
+  <div class="total" id="total">Total: Rp 0</div>
+
+  <button onclick="buatStruk()">Buat Struk</button>
+  <button onclick="resetKeranjang()">Reset</button>
+</div>
+
+<div id="struk" class="struk"></div>
+
+<script>
+const barangList = [
+{ nama: "Magnum Bintang sebungkus", harga: 26000 },
+{ nama: "Magnum Bintang setengah (6 btg)", harga: 13000 },
+{ nama: "Magnum Bintang perbatang", harga: 2500 },
+{ nama: "Gudang Garam Filter sebungkus", harga: 28000 },
+{ nama: "Gudang Garam Filter setengah (6 btg)", harga: 14000 },
+{ nama: "Gudang Garam Filter perbatang", harga: 2500 },
+{ nama: "Samsoe sebungkus", harga: 22000 },
+{ nama: "Samsoe setengah (6 btg)", harga: 11000 },
+{ nama: "Samsoe perbatang", harga: 2500 },
+{ nama: "Sampoerna Kretek sebungkus", harga: 18000 },
+{ nama: "Sampoerna Kretek setengah (6 btg)", harga: 9000 },
+{ nama: "Sampoerna Kretek perbatang", harga: 1500 },
+{ nama: "Djarum Super sebungkus", harga: 26000 },
+{ nama: "Djarum Super setengah (6 btg)", harga: 14000 },
+{ nama: "Djarum Super perbatang", harga: 2500 },
+{ nama: "Rinso bubuk", harga: 1000 },
+{ nama: "Rinso cair", harga: 1000 },
+{ nama: "Sabun batang Giv", harga: 4000 },
+{ nama: "Sabun colek", harga: 2000 },
+{ nama: "Sunlight", harga: 2000 },
+{ nama: "Downy pewangi", harga: 1000 },
+{ nama: "Semua sampo", harga: 1000 },
+{ nama: "Masako ayam", harga: 1000 },
+{ nama: "Masako sapi", harga: 1000 },
+{ nama: "Royco ayam", harga: 1000 },
+{ nama: "Royco sapi", harga: 1000 },
+{ nama: "Racik sop", harga: 2000 },
+{ nama: "Racik sayur asem", harga: 2000 },
+{ nama: "Kecap Bango", harga: 1000 },
+{ nama: "Sasa micin", harga: 1000 },
+{ nama: "Garam", harga: 5000 },
+{ nama: "Kara santan", harga: 6000 },
+{ nama: "Indomie goreng mentah", harga: 3500 },
+{ nama: "Indomie soto mentah", harga: 3500 },
+{ nama: "Sofel", harga: 1000 },
+{ nama: "Kingkong 1 pak", harga: 7000 },
+{ nama: "Kingkong ketengan", harga: 2000 },
+{ nama: "Gunung gelas", harga: 500 },
+{ nama: "Gunung gelas sekerdus", harga: 22000 },
+{ nama: "Gunung botol 600ml", harga: 2000 },
+{ nama: "Gunung gede 1600ml", harga: 4000 },
+{ nama: "Vit botol", harga: 3000 },
+{ nama: "Vit gelas sekardus", harga: 25000 },
+{ nama: "Vit gede 1600ml", harga: 5000 },
+{ nama: "Le Minerale 600ml", harga: 3000 },
+{ nama: "Aqua botol 600ml", harga: 3000 },
+{ nama: "Aqua botol gede 1500ml", harga: 7000 },
+{ nama: "Teh pucuk", harga: 4000 },
+{ nama: "Teh botol", harga: 5000 },
+{ nama: "Mizone", harga: 5000 },
+{ nama: "You C botol", harga: 7000 },
+{ nama: "You C kaca", harga: 7000 },
+{ nama: "Kratingdaeng", harga: 7000 },
+{ nama: "Golda", harga: 4000 },
+{ nama: "Nipis madu", harga: 5000 },
+{ nama: "Yakult", harga: 3000 },
+{ nama: "Granita", harga: 2000 },
+{ nama: "Isocup", harga: 2000 },
+{ nama: "Torpedo XL", harga: 2000 },
+{ nama: "Ale-ale", harga: 1000 },
+{ nama: "Teh Rio", harga: 1000 },
+{ nama: "Teh Calista", harga: 2500 },
+{ nama: "Kapal Api + gula", harga: 2000 },
+{ nama: "Kapal Api tanpa gula", harga: 1000 },
+{ nama: "ABC susu", harga: 2000 },
+{ nama: "Indocafe", harga: 2000 },
+{ nama: "Luwak White Coffee", harga: 2000 },
+{ nama: "Good Day Cappuccino", harga: 2500 },
+{ nama: "Good Day Latte Butterscotch", harga: 2500 },
+{ nama: "Susu putih", harga: 2000 },
+{ nama: "Susu coklat", harga: 2000 },
+{ nama: "Ultraflu 4 biji", harga: 4000 },
+{ nama: "Ultraflu perbiji", harga: 1000 },
+{ nama: "Paramex 4 biji", harga: 4000 },
+{ nama: "Paramex perbiji", harga: 1000 },
+{ nama: "Neoremasil", harga: 1000 },
+{ nama: "Bodrex", harga: 1000 },
+{ nama: "Bodrex Extra", harga: 1000 },
+{ nama: "Bodrexin anak", harga: 1000 },
+{ nama: "Promag", harga: 1000 },
+{ nama: "Diapet", harga: 1000 },
+{ nama: "Panadol", harga: 2000 },
+{ nama: "Koyo Salonpas", harga: 1000 },
+{ nama: "Hansaplast", harga: 1000 },
+{ nama: "Obat sakit gigi", harga: 7000 },
+{ nama: "Tolak angin", harga: 5000 },
+{ nama: "Puyer Bintang Tujuh", harga: 1000 },
+{ nama: "Katenbat", harga: 1000 },
+{ nama: "Pulpen", harga: 2000 },
+{ nama: "Spidol", harga: 2000 },
+{ nama: "Baterai ABC AAA (2 biji)", harga: 6000 },
+{ nama: "Baterai besar", harga: 1000 },
+{ nama: "Silet", harga: 1000 },
+{ nama: "Taro", harga: 1000 },
+{ nama: "Isi ulang gas 3kg", harga: 20000 },
+{ nama: "Gas 3kg isi", harga: 190000 },
+{ nama: "Isi ulang galon", harga: 6000 },
+{ nama: "Galon aqua + isi", harga: 50000 }
+];
+
+let keranjang = [];
+
+function tampilkanBarang(data = barangList) {
+  const list = document.getElementById("listBarang");
+  list.innerHTML = "";
+  data.forEach((item, index) => {
+    list.innerHTML += `<div class="barang" onclick="tambahKeranjang(${index})">${item.nama} - Rp ${item.harga}</div>`;
+  });
+}
+
+function tambahKeranjang(index) {
+  const item = barangList[index];
+  const found = keranjang.find(i => i.nama === item.nama);
+  if (found) { found.qty++; }
+  else { keranjang.push({ ...item, qty: 1 }); }
+  tampilkanKeranjang();
+}
+
+function tampilkanKeranjang() {
+  const div = document.getElementById("keranjang");
+  div.innerHTML = "";
+  let total = 0;
+
+  keranjang.forEach((item, i) => {
+    total += item.harga * item.qty;
+    div.innerHTML += `
+    <div class="item">
+      ${item.nama} x${item.qty}
+      <div>
+        <button onclick="kurang(${i})">➖</button>
+        <button onclick="tambah(${i})">➕</button>
+        <button onclick="hapus(${i})">❌</button>
+      </div>
+    </div>`;
+  });
+
+  document.getElementById("total").innerText = "Total: Rp " + total;
+}
+
+function tambah(i){ keranjang[i].qty++; tampilkanKeranjang(); }
+function kurang(i){
+  if (keranjang[i].qty > 1) keranjang[i].qty--;
+  else keranjang.splice(i,1);
+  tampilkanKeranjang();
+}
+function hapus(i){ keranjang.splice(i,1); tampilkanKeranjang(); }
+
+function resetKeranjang(){
+  keranjang = [];
+  tampilkanKeranjang();
+  document.getElementById("struk").innerHTML = "";
+}
+
+function buatStruk(){
+  let html = `
+  <b>WARUNG CANS</b><br>
+  08129616891<br>
+  jln. Taman Harapan Baru KOTA BEKASI<br><br>
+  -------------------------<br>`;
+
+  let total = 0;
+
+  keranjang.forEach(item=>{
+    let sub = item.harga * item.qty;
+    total += sub;
+    html += `${item.nama} x${item.qty} = Rp ${sub}<br>`;
+  });
+
+  html += `
+  -------------------------<br>
+  TOTAL: Rp ${total}<br><br>
+  "apabila barang sudah dibeli tidak dapat ditukar kembali"<br>
+  salam hormat`;
+
+  document.getElementById("struk").innerHTML = html;
+}
+
+function cariBarang(){
+  const keyword = document.getElementById("search").value.toLowerCase();
+  const hasil = barangList.filter(item => item.nama.toLowerCase().includes(keyword));
+  tampilkanBarang(hasil);
+}
+
+tampilkanBarang();
+</script>
+
+</body>
+</html>
